@@ -116,6 +116,7 @@
       min-width: 240px;
       font-size: 0.9rem;
       outline: none;
+      background: var(--card);
     }
 
     .search-input:focus {
@@ -184,6 +185,19 @@
     .badge-real { background: var(--blue); }
     .badge-normal { background: #6b7280; }
     .badge-fake { background: var(--amber); }
+
+    .badge-coupon {
+      position: absolute;
+      top: 0.65rem;
+      right: 0.65rem;
+      background: #111827;
+      color: #fde047;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+      letter-spacing: 0.04em;
+    }
 
     .store-tag {
       position: absolute;
@@ -353,29 +367,35 @@
       currency: "BRL",
     });
 
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     function getValidationBadge(offer) {
       const price = Number(offer.currentPrice || 0);
       const avg = Number(offer.averagePrice90Days || price);
       const lowest = Number(offer.lowestPriceEver || price);
-       const historyDays = Array.isArray(offer.priceHistory) ? offer.priceHistory.length : 0;
+      const historyDays = Array.isArray(offer.priceHistory) ? offer.priceHistory.length : 0;
 
-  // Enquanto não houver pelo menos 2 dias de histórico, não classifica como histórico
-  if (historyDays < 2) {
-    return { label: "Monitorando", className: "badge-normal" };
-  }
-
-  // Preço histórico real: menor ou igual ao recorde E abaixo da média de 90d
-  if (lowest > 0 && price <= lowest && price < avg) {
-    return { label: "Preço Histórico", className: "badge-historic" };
-  }
-  if (avg > 0 && price <= avg * 0.9) {
-    return { label: "Promoção Real", className: "badge-real" };
-  }
-  if (avg > 0 && price >= avg * 1.15) {
-    return { label: "Falso Desconto", className: "badge-fake" };
-  }
-  return { label: "Preço Normal", className: "badge-normal" };
-}
+      if (historyDays < 2) {
+        return { label: "Monitorando", className: "badge-normal" };
+      }
+      if (lowest > 0 && price <= lowest && price < avg) {
+        return { label: "Preço Histórico", className: "badge-historic" };
+      }
+      if (avg > 0 && price <= avg * 0.9) {
+        return { label: "Promoção Real", className: "badge-real" };
+      }
+      if (avg > 0 && price >= avg * 1.15) {
+        return { label: "Falso Desconto", className: "badge-fake" };
+      }
+      return { label: "Preço Normal", className: "badge-normal" };
+    }
 
     function copyCoupon(code, btnEl) {
       navigator.clipboard.writeText(code).then(() => {
@@ -396,7 +416,8 @@
         const matchSearch =
           !searchTerm ||
           (offer.title || "").toLowerCase().includes(searchTerm) ||
-          (offer.store || "").toLowerCase().includes(searchTerm);
+          (offer.store || "").toLowerCase().includes(searchTerm) ||
+          (offer.couponCode || "").toLowerCase().includes(searchTerm);
         return matchCat && matchSearch;
       });
 
@@ -412,34 +433,43 @@
           const badge = getValidationBadge(offer);
           const avg = offer.averagePrice90Days ? brl.format(offer.averagePrice90Days) : "—";
           const lowest = offer.lowestPriceEver ? brl.format(offer.lowestPriceEver) : "—";
-          const couponHtml = offer.couponCode
+
+          const hasCoupon = Boolean(offer.couponCode && String(offer.couponCode).trim() !== "");
+          const safeCoupon = hasCoupon ? String(offer.couponCode).trim() : "";
+          const couponBadgeHtml = hasCoupon ? `<span class="badge-coupon">CUPOM</span>` : "";
+
+          const couponHtml = hasCoupon
             ? `
               <div class="coupon-box">
-                <span>Cupom: <strong class="coupon-code">${offer.couponCode}</strong></span>
-                <button class="copy-btn" onclick="copyCoupon('${offer.couponCode.replace(/'/g, "\\'")}', this)">Copiar</button>
+                <span>Cupom: <strong class="coupon-code">${escapeHtml(safeCoupon)}</strong></span>
+                <button class="copy-btn" onclick="copyCoupon('${safeCoupon.replace(/'/g, "\\'")}', this)">Copiar</button>
               </div>
             `
             : "";
+
+          const safeUrl = escapeHtml(offer.affiliateUrl || "#");
+          const safeImg = escapeHtml(offer.imageUrl || "https://via.placeholder.com/240x180?text=Nintendo+Mania");
 
           return `
             <article class="card">
               <div class="card-img-wrap">
                 <span class="badge ${badge.className}">${badge.label}</span>
+                ${couponBadgeHtml}
                 <img
-                  src="${offer.imageUrl || "https://via.placeholder.com/240x180?text=Nintendo+Mania"}"
-                  alt="${(offer.title || "").replace(/"/g, "&quot;")}"
+                  src="${safeImg}"
+                  alt="${escapeHtml(offer.title || "Produto Nintendo")}"
                   loading="lazy"
                 />
-                <span class="store-tag">${offer.store || "Oferta"}</span>
+                <span class="store-tag">${escapeHtml(offer.store || "Oferta")}</span>
               </div>
               <div class="card-body">
-                <h2 class="card-title">${offer.title || "Produto Nintendo"}</h2>
+                <h2 class="card-title">${escapeHtml(offer.title || "Produto Nintendo")}</h2>
                 <div class="price-block">
                   <div class="price-current">${brl.format(offer.currentPrice || 0)}</div>
                   <div class="price-meta">Média 90d: ${avg} · Menor: ${lowest}</div>
                 </div>
                 ${couponHtml}
-                <a class="cta-btn" href="${offer.affiliateUrl}" target="_blank" rel="noopener noreferrer sponsored">
+                <a class="cta-btn" href="${safeUrl}" target="_blank" rel="noopener noreferrer sponsored">
                   Ver Oferta na Loja
                 </a>
               </div>

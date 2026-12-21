@@ -46,13 +46,13 @@ def gerar_link_ml(url_original):
     return f"{url_original}{separador}{ML_AFFILIATE_PARAM}" if ML_AFFILIATE_PARAM else url_original
 
 def descobrir_produtos_ml(query, categoria, limite):
-    encontrados = list()
+    encontrados = []
     try:
-        url = "https://mercadolibre.com"
+        url = "https://api.mercadolibre.com/sites/MLB/search"
         params = {"q": query, "condition": "new", "sort": "relevance", "limit": limite * 2}
         resp = requests.get(url, params=params, headers=HEADERS_NAVEGADOR, timeout=15)
         if resp.status_code == 200:
-            for item in resp.json().get("results", list()):
+            for item in resp.json().get("results", []):
                 if len(encontrados) >= limite:
                     break
                 preco = float(item.get("price", 0))
@@ -79,7 +79,7 @@ def descobrir_produtos_ml(query, categoria, limite):
 
     try:
         slug = quote_plus(query).replace("+", "-")
-        url_web = f"https://mercadolivre.com.br{slug}_Condicao_Novo"
+        url_web = f"https://lista.mercadolivre.com.br/{slug}_Condicao_Novo"
         resp = requests.get(url_web, headers=HEADERS_NAVEGADOR, timeout=15)
         if resp.status_code == 200:
             match = re.search(r'"results":(\[\{.*?\}\]),"available_sorts"', resp.text)
@@ -97,9 +97,9 @@ def descobrir_produtos_ml(query, categoria, limite):
                     item_id = item.get("id", f"web-{abs(hash(item.get('title', '')))}")
                     titulo = item.get("title", "")
                     link = item.get("permalink", "").split("#")[0]
-                    pictures = item.get("pictures") or list()
+                    pictures = item.get("pictures") or []
                     pic_id = item.get("thumbnail_id") or (pictures[0].get("id", "") if pictures else "")
-                    imagem = item.get("thumbnail", "") or (f"https://mlstatic.com_{pic_id}-O.webp" if pic_id else "")
+                    imagem = item.get("thumbnail", "") or (f"https://http2.mlstatic.com/D_NQ_NP_{pic_id}-O.webp" if pic_id else "")
                     imagem = imagem.replace("http://", "https://")
                     if titulo and preco > 0 and link:
                         encontrados.append({
@@ -125,8 +125,8 @@ def assinar_requisicao_aliexpress(params, secret):
 
 def descobrir_produtos_aliexpress(query, categoria, limite):
     if not (ALI_APP_KEY and ALI_APP_SECRET and ALI_TRACKING_ID):
-        return list()
-    url_api = "https://aliexpress.com"
+        return []
+    url_api = "https://api-sg.aliexpress.com/sync"
     query_ali = query.replace("Console ", "").replace("Jogo ", "")
     params = {
         "method": "aliexpress.affiliate.product.query",
@@ -143,7 +143,7 @@ def descobrir_produtos_aliexpress(query, categoria, limite):
         "sort": "LAST_VOLUME_DESC"
     }
     params["sign"] = assinar_requisicao_aliexpress(params, ALI_APP_SECRET)
-    encontrados = list()
+    encontrados = []
     try:
         resp = requests.post(url_api, data=params, timeout=15)
         resp.raise_for_status()
@@ -153,7 +153,7 @@ def descobrir_produtos_aliexpress(query, categoria, limite):
             .get("resp_result", {})
             .get("result", {})
             .get("products", {})
-            .get("product", list())
+            .get("product", [])
         )
         for item in produtos:
             if len(encontrados) >= limite:
@@ -187,10 +187,10 @@ def atualizar_historico(historico_antigo, preco_atual, data_hoje):
     return historico, round(sum(precos) / len(precos), 2), round(min(precos), 2)
 
 def main():
-    ofertas_anteriores = carregar_json(ARQUIVO_SAIDA, {"products": list()})
-    mapa_historico = {i["id"]: i.get("priceHistory", list()) for i in ofertas_anteriores.get("products", list())}
+    ofertas_anteriores = carregar_json(ARQUIVO_SAIDA, {"products": []})
+    mapa_historico = {i["id"]: i.get("priceHistory", []) for i in ofertas_anteriores.get("products", [])}
     data_hoje = datetime.now().strftime("%Y-%m-%d")
-    produtos_descobertos = list()
+    produtos_descobertos = []
     ids_vistos = set()
 
     for busca in BUSCAS_AUTOMATICAS:
@@ -202,9 +202,9 @@ def main():
                 produtos_descobertos.append(item)
         time.sleep(1.5)
 
-    lista_final = list()
+    lista_final = []
     for prod in produtos_descobertos:
-        hist, media, menor = atualizar_historico(mapa_historico.get(prod["id"], list()), prod["currentPrice"], data_hoje)
+        hist, media, menor = atualizar_historico(mapa_historico.get(prod["id"], []), prod["currentPrice"], data_hoje)
         prod["averagePrice90Days"] = media
         prod["lowestPriceEver"] = menor
         prod["priceHistory"] = hist
@@ -217,5 +217,7 @@ def main():
     }
     with open(ARQUIVO_SAIDA, "w", encoding="utf-8") as f:
         json.dump(saida, f, ensure_ascii=False, indent=2)
-print(f"Sucesso! {len(lista_final)} produtos salvos.")
-main()
+    print(f"Sucesso! {len(lista_final)} produtos salvos.")
+
+if __name__ == "__main__":
+    main()

@@ -91,7 +91,7 @@
     function formatStore(s) { return s === "MERCADO_LIVRE" ? "Mercado Livre" : s === "ALIEXPRESS" ? "AliExpress" : "Amazon Brasil"; }
     function renderProducts(products, updatedAt) {
       document.getElementById("updated-text").textContent = updatedAt ? `Atualizado em: ${updatedAt}` : "Catálogo verificado";
-      document.getElementById("offers-grid").innerHTML = products.slice(0, 8).map(item => `
+      document.getElementById("offers-grid").innerHTML = products.slice(0, 35).map(item => `
         <article class="card">
           <div>
             <span class="store-pill">${formatStore(item.store)}</span>

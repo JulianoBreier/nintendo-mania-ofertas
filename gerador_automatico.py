@@ -5,7 +5,7 @@ import os
 import re
 import time
 from datetime import datetime
-from urllib.parse import quote_plus
+from urllib.parse import quote_plus, unquote
 import requests
 from bs4 import BeautifulSoup
 
@@ -46,11 +46,6 @@ def gerar_link_ml(url_original):
     separador = "&" if "?" in url_original else "?"
     return f"{url_original}{separador}{ML_AFFILIATE_PARAM}" if ML_AFFILIATE_PARAM else url_original
 
-def gerar_link_amazon(url_original):
-    separador = "&" if "?" in url_original else "?"
-    tag = os.getenv("AMAZON_TAG", "nintendomania-20")
-    return f"{url_original}{separador}tag={tag}" if tag else url_original
-
 def buscar_via_duckduckgo_ml(query, categoria, limite):
     encontrados = []
     try:
@@ -64,7 +59,6 @@ def buscar_via_duckduckgo_ml(query, categoria, limite):
             href = a.get("href", "")
             m = re.search(r"uddg=([^&]+)", href)
             if m:
-                from urllib.parse import unquote
                 real_url = unquote(m.group(1)).split("#")[0].split("?")[0]
             else:
                 real_url = href.split("#")[0].split("?")[0]
@@ -91,13 +85,13 @@ def buscar_via_duckduckgo_ml(query, categoria, limite):
                 if not preco:
                     frac = psoup.select_one("span.andes-money-amount__fraction")
                     if frac:
-                        txt = re.sub(r"[^\d]", "", frac.get_text())
+                        txt = re.sub(r"[^0-9]", "", frac.get_text())
                         preco = float(txt) if txt else 0.0
 
                 if (categoria == "CONSOLE" and preco < 1100) or (categoria == "GAME" and preco < 90):
                     continue
 
-                mlb_match = re.search(r"(MLB-?\d+)", link)
+                mlb_match = re.search(r"(MLB-?[0-9]+)", link)
                 item_id = mlb_match.group(1).replace("-", "") if mlb_match else f"ddg-{abs(hash(link))}"
 
                 if titulo and preco > 0 and imagem:
@@ -120,7 +114,6 @@ def buscar_via_duckduckgo_ml(query, categoria, limite):
 
 def descobrir_produtos_ml(query, categoria, limite):
     encontrados = []
-    # 1. API oficial
     try:
         url = "https://api.mercadolibre.com/sites/MLB/search"
         params = {"q": query, "condition": "new", "sort": "relevance", "limit": limite * 2}
@@ -134,7 +127,7 @@ def descobrir_produtos_ml(query, categoria, limite):
                 if (categoria == "CONSOLE" and preco < 1100) or (categoria == "GAME" and preco < 90):
                     continue
                 imagem = item.get("thumbnail", "").replace("http://", "https://")
-                imagem_hd = re.sub(r"-[A-Z]\.jpg$", "-O.jpg", imagem)
+                imagem_hd = re.sub(r"-[A-Z][.]jpg$", "-O.jpg", imagem)
                 link_limpo = item.get("permalink", "").split("#")[0]
                 encontrados.append({
                     "id": f"ml-{item.get('id')}",
@@ -152,7 +145,6 @@ def descobrir_produtos_ml(query, categoria, limite):
     except Exception as e:
         print(f"[ML API] Erro '{query}': {e}", flush=True)
 
-    # 2. Fallback via DuckDuckGo + Meta Tags do produto (contorna bloqueio de datacenter na busca ML)
     return buscar_via_duckduckgo_ml(query, categoria, limite)
 
 def assinar_requisicao_aliexpress(params, secret):
@@ -231,8 +223,9 @@ def main():
     ids_vistos = set()
 
     for busca in BUSCAS_AUTOMATICAS:
-        itens = descobrir_produtos_ml(busca["query"], busca["category"], busca["limite"]) + \
-                descobrir_produtos_aliexpress(busca["query"], busca["category"], busca["limite"])
+        itens_ml = descobrir_produtos_ml(busca["query"], busca["category"], busca["limite"])
+        itens_ali = descobrir_produtos_aliexpress(busca["query"], busca["category"], busca["limite"])
+        itens = itens_ml + itens_ali
         print(f"Busca '{busca['query']}': {len(itens)} encontrados", flush=True)
         for item in itens:
             if item["id"] not in ids_vistos:
@@ -257,5 +250,4 @@ def main():
         json.dump(saida, f, ensure_ascii=False, indent=2)
     print(f"Sucesso! {len(lista_final)} produtos salvos.", flush=True)
 
-if __name__ == "__main__":
-    main()
+main()

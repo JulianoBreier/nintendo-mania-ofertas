@@ -357,18 +357,25 @@
       const price = Number(offer.currentPrice || 0);
       const avg = Number(offer.averagePrice90Days || price);
       const lowest = Number(offer.lowestPriceEver || price);
+       const historyDays = Array.isArray(offer.priceHistory) ? offer.priceHistory.length : 0;
 
-      if (price <= lowest && lowest > 0) {
-        return { label: "Preço Histórico", className: "badge-historic" };
-      }
-      if (avg > 0 && price <= avg * 0.9) {
-        return { label: "Promoção Real", className: "badge-real" };
-      }
-      if (avg > 0 && price >= avg * 1.15) {
-        return { label: "Falso Desconto", className: "badge-fake" };
-      }
-      return { label: "Preço Normal", className: "badge-normal" };
-    }
+  // Enquanto não houver pelo menos 2 dias de histórico, não classifica como histórico
+  if (historyDays < 2) {
+    return { label: "Monitorando", className: "badge-normal" };
+  }
+
+  // Preço histórico real: menor ou igual ao recorde E abaixo da média de 90d
+  if (lowest > 0 && price <= lowest && price < avg) {
+    return { label: "Preço Histórico", className: "badge-historic" };
+  }
+  if (avg > 0 && price <= avg * 0.9) {
+    return { label: "Promoção Real", className: "badge-real" };
+  }
+  if (avg > 0 && price >= avg * 1.15) {
+    return { label: "Falso Desconto", className: "badge-fake" };
+  }
+  return { label: "Preço Normal", className: "badge-normal" };
+}
 
     function copyCoupon(code, btnEl) {
       navigator.clipboard.writeText(code).then(() => {

@@ -108,7 +108,7 @@
         </article>
       `).join("");
     }
-    fetch("./ofertas.json")
+    fetch("./ofertas.json?t=" + Date.now())
       .then(res => { if (!res.ok) throw new Error(); return res.json(); })
       .then(data => data.products?.length ? renderProducts(data.products, data.updatedAt) : renderProducts(FALLBACK_PRODUCTS, null))
       .catch(() => renderProducts(FALLBACK_PRODUCTS, null));

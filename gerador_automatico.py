@@ -28,7 +28,7 @@ BUSCAS_AUTOMATICAS = [
 
 HEADERS_NAVEGADOR = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-    "Accept": "application/json, text/html, application/xhtml+xml, application/xml;q=0.9,*/*;q=0.8",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
     "Accept-Language": "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7",
 }
 
@@ -47,6 +47,7 @@ def gerar_link_ml(url_original):
 
 def descobrir_produtos_ml(query, categoria, limite):
     encontrados = []
+    # 1. Tentativa via API oficial
     try:
         url = "https://api.mercadolibre.com/sites/MLB/search"
         params = {"q": query, "condition": "new", "sort": "relevance", "limit": limite * 2}
@@ -75,44 +76,60 @@ def descobrir_produtos_ml(query, categoria, limite):
             if encontrados:
                 return encontrados
     except Exception as e:
-        print(f"[ML API] Bloqueio ou erro '{query}': {e}")
+        print(f"[ML API] Bloqueio '{query}': {e}")
 
+    # 2. Tentativa via HTML da pagina de busca (parsing direto dos cards)
     try:
         slug = quote_plus(query).replace("+", "-")
         url_web = f"https://lista.mercadolivre.com.br/{slug}_Condicao_Novo"
         resp = requests.get(url_web, headers=HEADERS_NAVEGADOR, timeout=15)
         if resp.status_code == 200:
-            match = re.search(r'"results":(\[\{.*?\}\]),"available_sorts"', resp.text)
-            if not match:
-                match = re.search(r'"items":(\[\{.*?\}\])', resp.text)
-            if match:
-                itens_web = json.loads(match.group(1))
-                for item in itens_web:
-                    if len(encontrados) >= limite:
-                        break
-                    preco_obj = item.get("price", {})
-                    preco = float(preco_obj.get("amount", 0)) if isinstance(preco_obj, dict) else float(preco_obj or 0)
-                    if (categoria == "CONSOLE" and preco < 1100) or (categoria == "GAME" and preco < 90):
-                        continue
-                    item_id = item.get("id", f"web-{abs(hash(item.get('title', '')))}")
-                    titulo = item.get("title", "")
-                    link = item.get("permalink", "").split("#")[0]
-                    pictures = item.get("pictures") or []
-                    pic_id = item.get("thumbnail_id") or (pictures[0].get("id", "") if pictures else "")
-                    imagem = item.get("thumbnail", "") or (f"https://http2.mlstatic.com/D_NQ_NP_{pic_id}-O.webp" if pic_id else "")
-                    imagem = imagem.replace("http://", "https://")
-                    if titulo and preco > 0 and link:
-                        encontrados.append({
-                            "id": f"ml-{item_id}",
-                            "title": titulo,
-                            "description": f"Oferta selecionada na categoria {categoria}. Produto novo com envio rapido.",
-                            "category": categoria,
-                            "store": "MERCADO_LIVRE",
-                            "imageUrl": imagem,
-                            "affiliateUrl": gerar_link_ml(link),
-                            "currentPrice": round(preco, 2),
-                            "couponCode": ""
-                        })
+            html = resp.text
+            # Extrai blocos de cada resultado da busca (poly-card / ui-search-result)
+            blocos = re.findall(r'<(?:div|li)[^>]*class="[^"]*(?:ui-search-result__wrapper|poly-card)[^"]*"[^>]*>(.*?)</(?:div|li)>\s*</(?:div|li)>', html, re.DOTALL)
+            if not blocos:
+                blocos = html.split("poly-card__content")[1:]
+
+            for bloco in blocos:
+                if len(encontrados) >= limite:
+                    break
+                # Link e ID MLB
+                link_match = re.search(r'href="(https://(?:produto|www)\.mercadolivre\.com\.br/[^"#?]+)', bloco)
+                if not link_match:
+                    continue
+                link = link_match.group(1)
+                mlb_match = re.search(r'(MLB-?\d+)', link)
+                item_id = mlb_match.group(1).replace("-", "") if mlb_match else f"web-{abs(hash(link))}"
+
+                # Titulo
+                title_match = re.search(r'class="[^"]*(?:poly-component__title|ui-search-item__title)[^"]*"[^>]*>([^<]+)<', bloco)
+                if not title_match:
+                    title_match = re.search(r'title="([^"]{10,120})"', bloco)
+                titulo = title_match.group(1).strip() if title_match else ""
+
+                # Preco inteiro
+                price_match = re.search(r'class="andes-money-amount__fraction"[^>]*>([\d\.]+)<', bloco)
+                preco = float(price_match.group(1).replace(".", "")) if price_match else 0.0
+
+                if (categoria == "CONSOLE" and preco < 1100) or (categoria == "GAME" and preco < 90):
+                    continue
+
+                # Imagem HD (data-src ou src)
+                img_match = re.search(r'(?:data-src|src)="(https://http2\.mlstatic\.com/D_[^"]+\.(?:webp|jpg))"', bloco)
+                imagem = img_match.group(1) if img_match else ""
+
+                if titulo and preco > 0:
+                    encontrados.append({
+                        "id": f"ml-{item_id}",
+                        "title": titulo,
+                        "description": f"Oferta selecionada na categoria {categoria}. Produto novo com envio rapido.",
+                        "category": categoria,
+                        "store": "MERCADO_LIVRE",
+                        "imageUrl": imagem,
+                        "affiliateUrl": gerar_link_ml(link),
+                        "currentPrice": round(preco, 2),
+                        "couponCode": ""
+                    })
     except Exception as e:
         print(f"[ML Web] Erro '{query}': {e}")
 
@@ -196,6 +213,7 @@ def main():
     for busca in BUSCAS_AUTOMATICAS:
         itens = descobrir_produtos_ml(busca["query"], busca["category"], busca["limite"]) + \
                 descobrir_produtos_aliexpress(busca["query"], busca["category"], busca["limite"])
+        print(f"Busca '{busca['query']}': {len(itens)} encontrados")
         for item in itens:
             if item["id"] not in ids_vistos:
                 ids_vistos.add(item["id"])

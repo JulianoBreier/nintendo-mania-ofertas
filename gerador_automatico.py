@@ -145,4 +145,4 @@ def extract_coupon_from_text_or_html(soup: BeautifulSoup, raw_html: str) -> str:
             return candidate
 
     page_text = soup.get_text(" ")
-    text_match = re.search(r"(?:cupom|codigo promocional|código promocional)\s*
+    text_match = re.search(r"(cupom|promocional)", page_text, re.IGNORECASE)

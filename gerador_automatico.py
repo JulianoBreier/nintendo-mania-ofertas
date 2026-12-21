@@ -114,17 +114,35 @@ def detect_store_from_url(url: str) -> str:
 
 def is_search_url(url: str) -> bool:
     lower = (url or "").lower()
-    return any(token in lower for token in [
+    tokens = (
         "/s?",
         "amazon.com.br/s",
         "lista.mercadolivre.com.br",
         "mercadolivre.com.br/jm/search",
         "/busca",
         "search?",
-    ])
+    )
+    return any(t in lower for t in tokens)
 
 
 def extract_coupon_from_text_or_html(soup: BeautifulSoup, raw_html: str) -> str:
-    coupon_selectors = [
-        "[data-testid*='coupon']",
-        "[class
+    for el in soup.find_all(["span", "div", "p", "button", "a"]):
+        attrs_blob = " ".join(
+            str(v) for k, v in el.attrs.items() if k in ("class", "id", "data-testid")
+        ).lower()
+        if any(k in attrs_blob for k in ("coupon", "cupom", "promo")):
+            text = el.get_text(" ", strip=True)
+            match = re.search(r"\b([A-Z0-9]{5,18})\b", text)
+            if match:
+                candidate = match.group(1).upper()
+                if candidate not in COUPON_IGNORE_WORDS:
+                    return candidate
+
+    json_match = re.search(r"(?:couponCode|coupon_code|promo_code|promoCode).{0,6}?([A-Z0-9_-]{4,20})", raw_html, re.IGNORECASE)
+    if json_match:
+        candidate = json_match.group(1).upper()
+        if candidate not in COUPON_IGNORE_WORDS:
+            return candidate
+
+    page_text = soup.get_text(" ")
+    text_match = re.search(r"(?:cupom|codigo promocional|código promocional)\s*

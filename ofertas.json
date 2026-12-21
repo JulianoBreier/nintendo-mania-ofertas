@@ -1,9 +1,9 @@
 {
-  "updatedAt": "2026-12-21 13:38:45",
-  "totalProducts": 18,
+  "updatedAt": "2026-12-21 13:55:21",
+  "totalProducts": 40,
   "products": [
     {
-      "id": "nintendo-3772746058225765724",
+      "id": "nintendo-4361698917773183244",
       "title": "Nintendo Switch OLED 64GB",
       "description": "Melhor oferta monitorada na categoria CONSOLE para Nintendo Switch.",
       "category": "CONSOLE",
@@ -22,7 +22,7 @@
       ]
     },
     {
-      "id": "nintendo-3452209737742234392",
+      "id": "nintendo-1942444325697579064",
       "title": "CONSOLE NINTENDO SWITCH 2 + EA SPORTS FC 27",
       "description": "Melhor oferta monitorada na categoria CONSOLE para Nintendo Switch.",
       "category": "CONSOLE",
@@ -41,7 +41,7 @@
       ]
     },
     {
-      "id": "nintendo-3025043611282463004",
+      "id": "nintendo-2656053526279303528",
       "title": "Console Nintendo Switch Bundle Super Mario Bros. Wonder Nintendo 32GB Neon",
       "description": "Melhor oferta monitorada na categoria CONSOLE para Nintendo Switch.",
       "category": "CONSOLE",
@@ -60,7 +60,45 @@
       ]
     },
     {
-      "id": "nintendo-2086938594808586835",
+      "id": "nintendo-7880879926491393644",
+      "title": "Nintendo, Videogame, Nintendo Switch, Console Portátil e Doméstico, Azul Neon e Vermelho Neon",
+      "description": "Melhor oferta monitorada na categoria CONSOLE para Nintendo Switch.",
+      "category": "CONSOLE",
+      "store": "AMAZON",
+      "imageUrl": "https://image.zst.com.br/B5BAE8AC30EEC9A151D90AD9FEFC5BFD_375_375.jpg",
+      "affiliateUrl": "https://www.amazon.com.br/s?k=Nintendo%2C+Videogame%2C+Nintendo+Switch%2C+Console+Port%C3%A1til+e+Dom%C3%A9stico%2C+Azul+Neon+e+Vermelho+Neon&tag=nintendomania-20",
+      "currentPrice": 2350.0,
+      "couponCode": "",
+      "averagePrice90Days": 2350.0,
+      "lowestPriceEver": 2350.0,
+      "priceHistory": [
+        {
+          "date": "2026-12-21",
+          "price": 2350.0
+        }
+      ]
+    },
+    {
+      "id": "nintendo-6671643910879836993",
+      "title": "Console Nintendo Switch 2 Nacional Portátil e Doméstico, Preto",
+      "description": "Melhor oferta monitorada na categoria CONSOLE para Nintendo Switch.",
+      "category": "CONSOLE",
+      "store": "MERCADO_LIVRE",
+      "imageUrl": "https://image.zst.com.br/866349A590A9DB4819A88ACFF543533E_375_375.jpg",
+      "affiliateUrl": "https://lista.mercadolivre.com.br/Console+Nintendo+Switch+2+Nacional+Port%C3%A1til+e+Dom%C3%A9stico%2C+Preto",
+      "currentPrice": 4749.89,
+      "couponCode": "",
+      "averagePrice90Days": 4749.89,
+      "lowestPriceEver": 4749.89,
+      "priceHistory": [
+        {
+          "date": "2026-12-21",
+          "price": 4749.89
+        }
+      ]
+    },
+    {
+      "id": "nintendo-3382850177440666481",
       "title": "Jogo Mario Kart 8 Deluxe Nintendo Nintendo Switch",
       "description": "Melhor oferta monitorada na categoria GAME para Nintendo Switch.",
       "category": "GAME",
@@ -79,7 +117,7 @@
       ]
     },
     {
-      "id": "nintendo-5563755231590406758",
+      "id": "nintendo-3835365232978931004",
       "title": "Jogo Mario & Luigi: Brothership Nintendo Switch",
       "description": "Melhor oferta monitorada na categoria GAME para Nintendo Switch.",
       "category": "GAME",
@@ -98,7 +136,7 @@
       ]
     },
     {
-      "id": "nintendo-266738685402454477",
+      "id": "nintendo-1426190165453185480",
       "title": "Jogo Super Mario Odyssey Nintendo Nintendo Switch",
       "description": "Melhor oferta monitorada na categoria GAME para Nintendo Switch.",
       "category": "GAME",
@@ -117,7 +155,7 @@
       ]
     },
     {
-      "id": "nintendo-5716431299928304244",
+      "id": "nintendo-8238352106965284512",
       "title": "Jogo Super Mario Maker 2 Nintendo Nintendo Switch",
       "description": "Melhor oferta monitorada na categoria GAME para Nintendo Switch.",
       "category": "GAME",
@@ -136,32 +174,89 @@
       ]
     },
     {
-      "id": "nintendo-8425591243588368354",
-      "title": "Jogo The Legend of Zelda: Tears of the Kingdom Nintendo Nintendo Switch",
+      "id": "nintendo-8016724303138061045",
+      "title": "Jogo Mario Kart World - Nintendo Switch 2",
       "description": "Melhor oferta monitorada na categoria GAME para Nintendo Switch.",
       "category": "GAME",
       "store": "MERCADO_LIVRE",
-      "imageUrl": "https://image.zst.com.br/5FE5E63968159DECA471AA0AB945AAA5_235_235.jpg",
-      "affiliateUrl": "https://lista.mercadolivre.com.br/Jogo+The+Legend+of+Zelda%3A+Tears+of+the+Kingdom+Nintendo+Nintendo+Switch",
-      "currentPrice": 349.0,
+      "imageUrl": "https://image.zst.com.br/3194C34FB4239AF591ED2299E2562A75_235_235.jpg",
+      "affiliateUrl": "https://lista.mercadolivre.com.br/Jogo+Mario+Kart+World+-+Nintendo+Switch+2",
+      "currentPrice": 484.49,
       "couponCode": "",
-      "averagePrice90Days": 349.0,
-      "lowestPriceEver": 349.0,
+      "averagePrice90Days": 484.49,
+      "lowestPriceEver": 484.49,
       "priceHistory": [
         {
           "date": "2026-12-21",
-          "price": 349.0
+          "price": 484.49
         }
       ]
     },
     {
-      "id": "nintendo-1495624871397401851",
-      "title": "Jogo Nintendo The Legend of Zelda: Ocarina of Time Nintendo Switch 2",
+      "id": "nintendo-6164930070617854881",
+      "title": "Jogo Mario Party Superstars Nintendo Nintendo Switch",
       "description": "Melhor oferta monitorada na categoria GAME para Nintendo Switch.",
       "category": "GAME",
       "store": "AMAZON",
+      "imageUrl": "https://image.zst.com.br/5DBD499874AD9F0E57EBA2156FDE76AA_235_235.jpg",
+      "affiliateUrl": "https://www.amazon.com.br/s?k=Jogo+Mario+Party+Superstars+Nintendo+Nintendo+Switch&tag=nintendomania-20",
+      "currentPrice": 369.89,
+      "couponCode": "",
+      "averagePrice90Days": 369.89,
+      "lowestPriceEver": 369.89,
+      "priceHistory": [
+        {
+          "date": "2026-12-21",
+          "price": 369.89
+        }
+      ]
+    },
+    {
+      "id": "nintendo-5175619228089178827",
+      "title": "Jogo Super Mario 3D All-Stars Nintendo Nintendo Switch",
+      "description": "Melhor oferta monitorada na categoria GAME para Nintendo Switch.",
+      "category": "GAME",
+      "store": "MERCADO_LIVRE",
+      "imageUrl": "https://image.zst.com.br/8500324C335725AB32A325822FBA9D82_235_235.jpg",
+      "affiliateUrl": "https://lista.mercadolivre.com.br/Jogo+Super+Mario+3D+All-Stars+Nintendo+Nintendo+Switch",
+      "currentPrice": 1618.49,
+      "couponCode": "",
+      "averagePrice90Days": 1618.49,
+      "lowestPriceEver": 1618.49,
+      "priceHistory": [
+        {
+          "date": "2026-12-21",
+          "price": 1618.49
+        }
+      ]
+    },
+    {
+      "id": "nintendo-4601409250442179507",
+      "title": "Jogo Mario Tennis Aces Nintendo Nintendo Switch",
+      "description": "Melhor oferta monitorada na categoria GAME para Nintendo Switch.",
+      "category": "GAME",
+      "store": "AMAZON",
+      "imageUrl": "https://image.zst.com.br/E2CA0DD9E438D3D69269BA1C6BA28BE0_235_235.jpg",
+      "affiliateUrl": "https://www.amazon.com.br/s?k=Jogo+Mario+Tennis+Aces+Nintendo+Nintendo+Switch&tag=nintendomania-20",
+      "currentPrice": 538.22,
+      "couponCode": "",
+      "averagePrice90Days": 538.22,
+      "lowestPriceEver": 538.22,
+      "priceHistory": [
+        {
+          "date": "2026-12-21",
+          "price": 538.22
+        }
+      ]
+    },
+    {
+      "id": "nintendo-7386729103263563192",
+      "title": "Jogo Nintendo The Legend of Zelda: Ocarina of Time Nintendo Switch 2",
+      "description": "Melhor oferta monitorada na categoria GAME para Nintendo Switch.",
+      "category": "GAME",
+      "store": "MERCADO_LIVRE",
       "imageUrl": "https://image.zst.com.br/3FD1DA3F994874E5FC43EF36A80F0220_235_235.jpg",
-      "affiliateUrl": "https://www.amazon.com.br/s?k=Jogo+Nintendo+The+Legend+of+Zelda%3A+Ocarina+of+Time+Nintendo+Switch+2&tag=nintendomania-20",
+      "affiliateUrl": "https://lista.mercadolivre.com.br/Jogo+Nintendo+The+Legend+of+Zelda%3A+Ocarina+of+Time+Nintendo+Switch+2",
       "currentPrice": 399.0,
       "couponCode": "",
       "averagePrice90Days": 399.0,
@@ -174,7 +269,26 @@
       ]
     },
     {
-      "id": "nintendo-5439200877549320182",
+      "id": "nintendo-3405253498265640562",
+      "title": "Jogo The Legend of Zelda: Tears of the Kingdom Nintendo Nintendo Switch",
+      "description": "Melhor oferta monitorada na categoria GAME para Nintendo Switch.",
+      "category": "GAME",
+      "store": "AMAZON",
+      "imageUrl": "https://image.zst.com.br/5FE5E63968159DECA471AA0AB945AAA5_235_235.jpg",
+      "affiliateUrl": "https://www.amazon.com.br/s?k=Jogo+The+Legend+of+Zelda%3A+Tears+of+the+Kingdom+Nintendo+Nintendo+Switch&tag=nintendomania-20",
+      "currentPrice": 349.0,
+      "couponCode": "",
+      "averagePrice90Days": 349.0,
+      "lowestPriceEver": 349.0,
+      "priceHistory": [
+        {
+          "date": "2026-12-21",
+          "price": 349.0
+        }
+      ]
+    },
+    {
+      "id": "nintendo-9201154534142267499",
       "title": "Jogo The Legend of Zelda Breath of the Wild Nintendo Switch",
       "description": "Melhor oferta monitorada na categoria GAME para Nintendo Switch.",
       "category": "GAME",
@@ -193,7 +307,45 @@
       ]
     },
     {
-      "id": "nintendo-3473908190199739680",
+      "id": "nintendo-8725669486492741731",
+      "title": "Legend of Zelda: Links Awakening - Nintendo Switch",
+      "description": "Melhor oferta monitorada na categoria GAME para Nintendo Switch.",
+      "category": "GAME",
+      "store": "AMAZON",
+      "imageUrl": "https://image.zst.com.br/9092FB016671D6D66046F07DA257E927_235_235.jpg",
+      "affiliateUrl": "https://www.amazon.com.br/s?k=Legend+of+Zelda%3A+Links+Awakening+-+Nintendo+Switch&tag=nintendomania-20",
+      "currentPrice": 359.97,
+      "couponCode": "",
+      "averagePrice90Days": 359.97,
+      "lowestPriceEver": 359.97,
+      "priceHistory": [
+        {
+          "date": "2026-12-21",
+          "price": 359.97
+        }
+      ]
+    },
+    {
+      "id": "nintendo-4868751384517482156",
+      "title": "Jogo Yoshi's Crafted World Nintendo Nintendo Switch",
+      "description": "Melhor oferta monitorada na categoria GAME para Nintendo Switch.",
+      "category": "GAME",
+      "store": "AMAZON",
+      "imageUrl": "https://image.zst.com.br/9F28763F22894AA5D77215813ADCCC53_235_235.jpg",
+      "affiliateUrl": "https://www.amazon.com.br/s?k=Jogo+Yoshi%27s+Crafted+World+Nintendo+Nintendo+Switch&tag=nintendomania-20",
+      "currentPrice": 483.94,
+      "couponCode": "",
+      "averagePrice90Days": 483.94,
+      "lowestPriceEver": 483.94,
+      "priceHistory": [
+        {
+          "date": "2026-12-21",
+          "price": 483.94
+        }
+      ]
+    },
+    {
+      "id": "nintendo-8585695387461919851",
       "title": "Jogo Pokémon Shield Nintendo Nintendo Switch",
       "description": "Melhor oferta monitorada na categoria GAME para Nintendo Switch.",
       "category": "GAME",
@@ -212,7 +364,7 @@
       ]
     },
     {
-      "id": "nintendo-2099059566890450679",
+      "id": "nintendo-3797036018699370908",
       "title": "Jogo Pokémon Violet Game Freak Nintendo Switch",
       "description": "Melhor oferta monitorada na categoria GAME para Nintendo Switch.",
       "category": "GAME",
@@ -231,26 +383,102 @@
       ]
     },
     {
-      "id": "nintendo-7712869242488890953",
-      "title": "Jogo Pokémon Let's Go, Pikachu! Nintendo Nintendo Switch",
+      "id": "nintendo-906523420782324406",
+      "title": "Jogo Pokémon Scarlet Game Freak Nintendo Switch",
       "description": "Melhor oferta monitorada na categoria GAME para Nintendo Switch.",
       "category": "GAME",
       "store": "MERCADO_LIVRE",
-      "imageUrl": "https://image.zst.com.br/FF65EE65E94080274B0551C74FD18F3F_235_235.jpg",
-      "affiliateUrl": "https://lista.mercadolivre.com.br/Jogo+Pok%C3%A9mon+Let%27s+Go%2C+Pikachu%21+Nintendo+Nintendo+Switch",
-      "currentPrice": 338.97,
+      "imageUrl": "https://image.zst.com.br/EE0115A9ED74D053175998881B79C677_235_235.jpg",
+      "affiliateUrl": "https://lista.mercadolivre.com.br/Jogo+Pok%C3%A9mon+Scarlet+Game+Freak+Nintendo+Switch",
+      "currentPrice": 318.17,
       "couponCode": "",
-      "averagePrice90Days": 338.97,
-      "lowestPriceEver": 338.97,
+      "averagePrice90Days": 318.17,
+      "lowestPriceEver": 318.17,
       "priceHistory": [
         {
           "date": "2026-12-21",
-          "price": 338.97
+          "price": 318.17
         }
       ]
     },
     {
-      "id": "nintendo-7958271265380798192",
+      "id": "nintendo-7016505018697091175",
+      "title": "Jogo Minecraft Nintendo Switch",
+      "description": "Melhor oferta monitorada na categoria GAME para Nintendo Switch.",
+      "category": "GAME",
+      "store": "AMAZON",
+      "imageUrl": "https://image.zst.com.br/4BE6F6DD5B40463D3933E4BF02E77DD0_235_235.jpg",
+      "affiliateUrl": "https://www.amazon.com.br/s?k=Jogo+Minecraft+Nintendo+Switch&tag=nintendomania-20",
+      "currentPrice": 247.3,
+      "couponCode": "",
+      "averagePrice90Days": 247.3,
+      "lowestPriceEver": 247.3,
+      "priceHistory": [
+        {
+          "date": "2026-12-21",
+          "price": 247.3
+        }
+      ]
+    },
+    {
+      "id": "nintendo-6499658850639920122",
+      "title": "NINTENDO Mario vs. Donkey Kong (Switch)",
+      "description": "Melhor oferta monitorada na categoria GAME para Nintendo Switch.",
+      "category": "GAME",
+      "store": "MERCADO_LIVRE",
+      "imageUrl": "https://image.zst.com.br/6B2085D31695BBBF337C1DA7863E9306_235_235.jpg",
+      "affiliateUrl": "https://lista.mercadolivre.com.br/NINTENDO+Mario+vs.+Donkey+Kong+%28Switch%29",
+      "currentPrice": 324.9,
+      "couponCode": "",
+      "averagePrice90Days": 324.9,
+      "lowestPriceEver": 324.9,
+      "priceHistory": [
+        {
+          "date": "2026-12-21",
+          "price": 324.9
+        }
+      ]
+    },
+    {
+      "id": "nintendo-8320105967155520843",
+      "title": "Donkey Kong Country™ Returns HD - Nintendo Switch",
+      "description": "Melhor oferta monitorada na categoria GAME para Nintendo Switch.",
+      "category": "GAME",
+      "store": "AMAZON",
+      "imageUrl": "https://image.zst.com.br/4911AF5DA3B0981A97BB7B486A3971B0_235_235.jpg",
+      "affiliateUrl": "https://www.amazon.com.br/s?k=Donkey+Kong+Country%E2%84%A2+Returns+HD+-+Nintendo+Switch&tag=nintendomania-20",
+      "currentPrice": 324.57,
+      "couponCode": "",
+      "averagePrice90Days": 324.57,
+      "lowestPriceEver": 324.57,
+      "priceHistory": [
+        {
+          "date": "2026-12-21",
+          "price": 324.57
+        }
+      ]
+    },
+    {
+      "id": "nintendo-1116657355071007942",
+      "title": "Metroid Prime Remastered - Nintendo Switch",
+      "description": "Melhor oferta monitorada na categoria GAME para Nintendo Switch.",
+      "category": "GAME",
+      "store": "MERCADO_LIVRE",
+      "imageUrl": "https://image.zst.com.br/32B4A9CA8CFB22ED41808CA8936003C0_235_235.jpg",
+      "affiliateUrl": "https://lista.mercadolivre.com.br/Metroid+Prime+Remastered+-+Nintendo+Switch",
+      "currentPrice": 349.9,
+      "couponCode": "",
+      "averagePrice90Days": 349.9,
+      "lowestPriceEver": 349.9,
+      "priceHistory": [
+        {
+          "date": "2026-12-21",
+          "price": 349.9
+        }
+      ]
+    },
+    {
+      "id": "nintendo-7738530665331523232",
       "title": "Controle Pro Controller Nintendo Switch sem Fio -",
       "description": "Melhor oferta monitorada na categoria ACCESSORY para Nintendo Switch.",
       "category": "ACCESSORY",
@@ -269,7 +497,7 @@
       ]
     },
     {
-      "id": "nintendo-7898706325161928267",
+      "id": "nintendo-1972241322666782897",
       "title": "Controle Joy-Con Nintendo Switch sem Fio -",
       "description": "Melhor oferta monitorada na categoria ACCESSORY para Nintendo Switch.",
       "category": "ACCESSORY",
@@ -288,7 +516,7 @@
       ]
     },
     {
-      "id": "nintendo-1086520977860924764",
+      "id": "nintendo-3183290495406521445",
       "title": "Controle Mario Vintage Nintendo Switch - Power A",
       "description": "Melhor oferta monitorada na categoria ACCESSORY para Nintendo Switch.",
       "category": "ACCESSORY",
@@ -307,7 +535,7 @@
       ]
     },
     {
-      "id": "nintendo-5796836094951130094",
+      "id": "nintendo-6658565288155501661",
       "title": "Controle Joy-Con 2 Nintendo Switch 2 sem Fio -",
       "description": "Melhor oferta monitorada na categoria ACCESSORY para Nintendo Switch.",
       "category": "ACCESSORY",
@@ -326,7 +554,26 @@
       ]
     },
     {
-      "id": "nintendo-85440289065035660",
+      "id": "nintendo-7994044168827756664",
+      "title": "Controle Nunchuck Para Nintendo Wii E Nintendo Wii U",
+      "description": "Melhor oferta monitorada na categoria ACCESSORY para Nintendo Switch.",
+      "category": "ACCESSORY",
+      "store": "MERCADO_LIVRE",
+      "imageUrl": "https://image.zst.com.br/1DBD8064D0990099A0DD55BED950941D_235_235.jpg",
+      "affiliateUrl": "https://lista.mercadolivre.com.br/Controle+Nunchuck+Para+Nintendo+Wii+E+Nintendo+Wii+U",
+      "currentPrice": 74.9,
+      "couponCode": "",
+      "averagePrice90Days": 74.9,
+      "lowestPriceEver": 74.9,
+      "priceHistory": [
+        {
+          "date": "2026-12-21",
+          "price": 74.9
+        }
+      ]
+    },
+    {
+      "id": "nintendo-456829923388448607",
       "title": "Controles Nintendo Switch Joy-Con Vermelho Neon e Azul Neon",
       "description": "Melhor oferta monitorada na categoria ACCESSORY para Nintendo Switch.",
       "category": "ACCESSORY",
@@ -341,6 +588,177 @@
         {
           "date": "2026-12-21",
           "price": 414.6
+        }
+      ]
+    },
+    {
+      "id": "nintendo-3216332199236544020",
+      "title": "Gamepad Ergonômico Mario Para Joy-Con Nintendo Switch 2",
+      "description": "Melhor oferta monitorada na categoria ACCESSORY para Nintendo Switch.",
+      "category": "ACCESSORY",
+      "store": "AMAZON",
+      "imageUrl": "https://image.zst.com.br/C35BDB80C9280CD17004B91EBE2F3F1C_375_375.jpg",
+      "affiliateUrl": "https://www.amazon.com.br/s?k=Gamepad+Ergon%C3%B4mico+Mario+Para+Joy-Con+Nintendo+Switch+2&tag=nintendomania-20",
+      "currentPrice": 45.87,
+      "couponCode": "",
+      "averagePrice90Days": 45.87,
+      "lowestPriceEver": 45.87,
+      "priceHistory": [
+        {
+          "date": "2026-12-21",
+          "price": 45.87
+        }
+      ]
+    },
+    {
+      "id": "nintendo-7539931367207228296",
+      "title": "Case Nintendo Switch",
+      "description": "Melhor oferta monitorada na categoria ACCESSORY para Nintendo Switch.",
+      "category": "ACCESSORY",
+      "store": "MERCADO_LIVRE",
+      "imageUrl": "https://image.zst.com.br/3DE1F3DF7BDDED432285C597F8A428B0_235_235.jpg",
+      "affiliateUrl": "https://lista.mercadolivre.com.br/Case+Nintendo+Switch",
+      "currentPrice": 49.89,
+      "couponCode": "",
+      "averagePrice90Days": 49.89,
+      "lowestPriceEver": 49.89,
+      "priceHistory": [
+        {
+          "date": "2026-12-21",
+          "price": 49.89
+        }
+      ]
+    },
+    {
+      "id": "nintendo-5350853654765022459",
+      "title": "Case Bolsa Capa Bag Estojo Nintendo Switch",
+      "description": "Melhor oferta monitorada na categoria ACCESSORY para Nintendo Switch.",
+      "category": "ACCESSORY",
+      "store": "AMAZON",
+      "imageUrl": "https://image.zst.com.br/0DD672A79F74EB59993B76EB4D4DA9C8_235_235.jpg",
+      "affiliateUrl": "https://www.amazon.com.br/s?k=Case+Bolsa+Capa+Bag+Estojo+Nintendo+Switch&tag=nintendomania-20",
+      "currentPrice": 78.0,
+      "couponCode": "",
+      "averagePrice90Days": 78.0,
+      "lowestPriceEver": 78.0,
+      "priceHistory": [
+        {
+          "date": "2026-12-21",
+          "price": 78.0
+        }
+      ]
+    },
+    {
+      "id": "nintendo-1461366633823107151",
+      "title": "Case Silicone Nintendo Switch Proteção Para Controle Joy-con -",
+      "description": "Melhor oferta monitorada na categoria ACCESSORY para Nintendo Switch.",
+      "category": "ACCESSORY",
+      "store": "MERCADO_LIVRE",
+      "imageUrl": "https://i.zst.com.br/thumbs/45/3f/e/-21790298.jpg",
+      "affiliateUrl": "https://lista.mercadolivre.com.br/Case+Silicone+Nintendo+Switch+Prote%C3%A7%C3%A3o+Para+Controle+Joy-con+-",
+      "currentPrice": 29.9,
+      "couponCode": "",
+      "averagePrice90Days": 29.9,
+      "lowestPriceEver": 29.9,
+      "priceHistory": [
+        {
+          "date": "2026-12-21",
+          "price": 29.9
+        }
+      ]
+    },
+    {
+      "id": "nintendo-3083632402605234602",
+      "title": "Capa De Transporte Estojo P/ Poke Ball Plus Nintendo Switch",
+      "description": "Melhor oferta monitorada na categoria ACCESSORY para Nintendo Switch.",
+      "category": "ACCESSORY",
+      "store": "AMAZON",
+      "imageUrl": "https://i.zst.com.br/thumbs/45/4/39/1971977125.jpg",
+      "affiliateUrl": "https://www.amazon.com.br/s?k=Capa+De+Transporte+Estojo+P%2F+Poke+Ball+Plus+Nintendo+Switch&tag=nintendomania-20",
+      "currentPrice": 34.9,
+      "couponCode": "",
+      "averagePrice90Days": 34.9,
+      "lowestPriceEver": 34.9,
+      "priceHistory": [
+        {
+          "date": "2026-12-21",
+          "price": 34.9
+        }
+      ]
+    },
+    {
+      "id": "nintendo-3282566176544810636",
+      "title": "RDS Industries, Inc Nintendo Switch Game Traveler Deluxe Travel Case",
+      "description": "Melhor oferta monitorada na categoria ACCESSORY para Nintendo Switch.",
+      "category": "ACCESSORY",
+      "store": "MERCADO_LIVRE",
+      "imageUrl": "https://image.zst.com.br/ED81114130571D404BC9E0EEDC0A9C5C_375_375.jpg",
+      "affiliateUrl": "https://lista.mercadolivre.com.br/RDS+Industries%2C+Inc+Nintendo+Switch+Game+Traveler+Deluxe+Travel+Case",
+      "currentPrice": 187.97,
+      "couponCode": "",
+      "averagePrice90Days": 187.97,
+      "lowestPriceEver": 187.97,
+      "priceHistory": [
+        {
+          "date": "2026-12-21",
+          "price": 187.97
+        }
+      ]
+    },
+    {
+      "id": "nintendo-3899712380905575828",
+      "title": "Jogo Flashback Microids Nintendo Switch",
+      "description": "Melhor oferta monitorada na categoria ACCESSORY para Nintendo Switch.",
+      "category": "ACCESSORY",
+      "store": "MERCADO_LIVRE",
+      "imageUrl": "https://i.zst.com.br/thumbs/45/22/16/999314802.jpg",
+      "affiliateUrl": "https://lista.mercadolivre.com.br/Jogo+Flashback+Microids+Nintendo+Switch",
+      "currentPrice": 253.86,
+      "couponCode": "",
+      "averagePrice90Days": 253.86,
+      "lowestPriceEver": 253.86,
+      "priceHistory": [
+        {
+          "date": "2026-12-21",
+          "price": 253.86
+        }
+      ]
+    },
+    {
+      "id": "nintendo-4255479053347961439",
+      "title": "Cartão Samsung microSD 256GB Express para Nintendo Switch 2",
+      "description": "Melhor oferta monitorada na categoria ACCESSORY para Nintendo Switch.",
+      "category": "ACCESSORY",
+      "store": "AMAZON",
+      "imageUrl": "https://image.zst.com.br/F90F0EA9EADC9BA3D43B5B321CE8AB19_375_375.jpg",
+      "affiliateUrl": "https://www.amazon.com.br/s?k=Cart%C3%A3o+Samsung+microSD+256GB+Express+para+Nintendo+Switch+2&tag=nintendomania-20",
+      "currentPrice": 399.9,
+      "couponCode": "",
+      "averagePrice90Days": 399.9,
+      "lowestPriceEver": 399.9,
+      "priceHistory": [
+        {
+          "date": "2026-12-21",
+          "price": 399.9
+        }
+      ]
+    },
+    {
+      "id": "nintendo-1293380296711281434",
+      "title": "Cartão Micro SD Nintendo Switch, SanDisk, 128GB, SDSQXAO-128G-GNCZN",
+      "description": "Melhor oferta monitorada na categoria ACCESSORY para Nintendo Switch.",
+      "category": "ACCESSORY",
+      "store": "AMAZON",
+      "imageUrl": "https://image.zst.com.br/70F1786DCFC11F6DE39D5207D3F4595E_375_375.jpg",
+      "affiliateUrl": "https://www.amazon.com.br/s?k=Cart%C3%A3o+Micro+SD+Nintendo+Switch%2C+SanDisk%2C+128GB%2C+SDSQXAO-128G-GNCZN&tag=nintendomania-20",
+      "currentPrice": 332.22,
+      "couponCode": "",
+      "averagePrice90Days": 332.22,
+      "lowestPriceEver": 332.22,
+      "priceHistory": [
+        {
+          "date": "2026-12-21",
+          "price": 332.22
         }
       ]
     }

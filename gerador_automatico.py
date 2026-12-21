@@ -7,6 +7,7 @@ import time
 from datetime import datetime
 from urllib.parse import quote_plus
 import requests
+from bs4 import BeautifulSoup
 
 ML_AFFILIATE_PARAM = os.getenv("ML_AFFILIATE_PARAM", "matt_tool=12345")
 ALI_APP_KEY = os.getenv("ALI_APP_KEY", "")
@@ -28,7 +29,7 @@ BUSCAS_AUTOMATICAS = [
 
 HEADERS_NAVEGADOR = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
-    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
     "Accept-Language": "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7",
 }
 
@@ -47,11 +48,11 @@ def gerar_link_ml(url_original):
 
 def descobrir_produtos_ml(query, categoria, limite):
     encontrados = []
-    # 1. Tentativa via API oficial
+    # 1. API oficial
     try:
         url = "https://api.mercadolibre.com/sites/MLB/search"
         params = {"q": query, "condition": "new", "sort": "relevance", "limit": limite * 2}
-        resp = requests.get(url, params=params, headers=HEADERS_NAVEGADOR, timeout=15)
+        resp = requests.get(url, params=params, headers=HEADERS_NAVEGADOR, timeout=8)
         if resp.status_code == 200:
             for item in resp.json().get("results", []):
                 if len(encontrados) >= limite:
@@ -76,49 +77,46 @@ def descobrir_produtos_ml(query, categoria, limite):
             if encontrados:
                 return encontrados
     except Exception as e:
-        print(f"[ML API] Bloqueio '{query}': {e}")
+        print(f"[ML API] '{query}': {e}")
 
-    # 2. Tentativa via HTML da pagina de busca (parsing direto dos cards)
+    # 2. Parsing rapido com BeautifulSoup (sem regex pesada)
     try:
         slug = quote_plus(query).replace("+", "-")
         url_web = f"https://lista.mercadolivre.com.br/{slug}_Condicao_Novo"
-        resp = requests.get(url_web, headers=HEADERS_NAVEGADOR, timeout=15)
+        resp = requests.get(url_web, headers=HEADERS_NAVEGADOR, timeout=10)
         if resp.status_code == 200:
-            html = resp.text
-            # Extrai blocos de cada resultado da busca (poly-card / ui-search-result)
-            blocos = re.findall(r'<(?:div|li)[^>]*class="[^"]*(?:ui-search-result__wrapper|poly-card)[^"]*"[^>]*>(.*?)</(?:div|li)>\s*</(?:div|li)>', html, re.DOTALL)
-            if not blocos:
-                blocos = html.split("poly-card__content")[1:]
-
-            for bloco in blocos:
+            soup = BeautifulSoup(resp.text, "html.parser")
+            cards = soup.select("li.ui-search-layout__item, div.poly-card")
+            for card in cards:
                 if len(encontrados) >= limite:
                     break
-                # Link e ID MLB
-                link_match = re.search(r'href="(https://(?:produto|www)\.mercadolivre\.com\.br/[^"#?]+)', bloco)
-                if not link_match:
+                link_el = card.select_one("a[href*='mercadolivre.com.br']")
+                title_el = card.select_one("a.poly-component__title, h2.ui-search-item__title, h2")
+                price_el = card.select_one("span.andes-money-amount__fraction")
+                img_el = card.select_one("img")
+
+                if not (link_el and title_el and price_el):
                     continue
-                link = link_match.group(1)
-                mlb_match = re.search(r'(MLB-?\d+)', link)
-                item_id = mlb_match.group(1).replace("-", "") if mlb_match else f"web-{abs(hash(link))}"
 
-                # Titulo
-                title_match = re.search(r'class="[^"]*(?:poly-component__title|ui-search-item__title)[^"]*"[^>]*>([^<]+)<', bloco)
-                if not title_match:
-                    title_match = re.search(r'title="([^"]{10,120})"', bloco)
-                titulo = title_match.group(1).strip() if title_match else ""
-
-                # Preco inteiro
-                price_match = re.search(r'class="andes-money-amount__fraction"[^>]*>([\d\.]+)<', bloco)
-                preco = float(price_match.group(1).replace(".", "")) if price_match else 0.0
+                link = link_el.get("href", "").split("#")[0].split("?")[0]
+                titulo = title_el.get_text(strip=True)
+                preco_txt = re.sub(r"[^\d]", "", price_el.get_text())
+                preco = float(preco_txt) if preco_txt else 0.0
 
                 if (categoria == "CONSOLE" and preco < 1100) or (categoria == "GAME" and preco < 90):
                     continue
 
-                # Imagem HD (data-src ou src)
-                img_match = re.search(r'(?:data-src|src)="(https://http2\.mlstatic\.com/D_[^"]+\.(?:webp|jpg))"', bloco)
-                imagem = img_match.group(1) if img_match else ""
+                mlb_match = re.search(r"(MLB-?\d+)", link)
+                item_id = mlb_match.group(1).replace("-", "") if mlb_match else f"web-{abs(hash(link))}"
 
-                if titulo and preco > 0:
+                imagem = ""
+                if img_el:
+                    imagem = img_el.get("data-src") or img_el.get("src") or ""
+                    if imagem.startswith("data:"):
+                        imagem = img_el.get("data-src") or ""
+                    imagem = imagem.replace("http://", "https://")
+
+                if titulo and preco > 0 and link:
                     encontrados.append({
                         "id": f"ml-{item_id}",
                         "title": titulo,
@@ -131,7 +129,7 @@ def descobrir_produtos_ml(query, categoria, limite):
                         "couponCode": ""
                     })
     except Exception as e:
-        print(f"[ML Web] Erro '{query}': {e}")
+        print(f"[ML Web] '{query}': {e}")
 
     return encontrados
 
@@ -162,7 +160,7 @@ def descobrir_produtos_aliexpress(query, categoria, limite):
     params["sign"] = assinar_requisicao_aliexpress(params, ALI_APP_SECRET)
     encontrados = []
     try:
-        resp = requests.post(url_api, data=params, timeout=15)
+        resp = requests.post(url_api, data=params, timeout=10)
         resp.raise_for_status()
         produtos = (
             resp.json()
@@ -193,7 +191,7 @@ def descobrir_produtos_aliexpress(query, categoria, limite):
                 "couponCode": ""
             })
     except Exception as e:
-        print(f"[AliExpress] Erro '{query_ali}': {e}")
+        print(f"[AliExpress] '{query_ali}': {e}")
     return encontrados
 
 def atualizar_historico(historico_antigo, preco_atual, data_hoje):
@@ -213,12 +211,12 @@ def main():
     for busca in BUSCAS_AUTOMATICAS:
         itens = descobrir_produtos_ml(busca["query"], busca["category"], busca["limite"]) + \
                 descobrir_produtos_aliexpress(busca["query"], busca["category"], busca["limite"])
-        print(f"Busca '{busca['query']}': {len(itens)} encontrados")
+        print(f"Busca '{busca['query']}': {len(itens)} encontrados", flush=True)
         for item in itens:
             if item["id"] not in ids_vistos:
                 ids_vistos.add(item["id"])
                 produtos_descobertos.append(item)
-        time.sleep(1.5)
+        time.sleep(0.5)
 
     lista_final = []
     for prod in produtos_descobertos:
@@ -235,7 +233,7 @@ def main():
     }
     with open(ARQUIVO_SAIDA, "w", encoding="utf-8") as f:
         json.dump(saida, f, ensure_ascii=False, indent=2)
-    print(f"Sucesso! {len(lista_final)} produtos salvos.")
+    print(f"Sucesso! {len(lista_final)} produtos salvos.", flush=True)
 
 if __name__ == "__main__":
     main()

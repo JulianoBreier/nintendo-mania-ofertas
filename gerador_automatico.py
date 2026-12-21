@@ -4,10 +4,11 @@ import json
 import os
 import re
 import time
+import xml.etree.ElementTree as ET
 from datetime import datetime
+from urllib.parse import quote_plus
 import requests
 
-# Chaves lidas automaticamente dos Secrets do GitHub (ou vazias se ainda não cadastradas)
 ML_AFFILIATE_PARAM = os.getenv("ML_AFFILIATE_PARAM", "matt_tool=12345")
 ALI_APP_KEY = os.getenv("ALI_APP_KEY", "")
 ALI_APP_SECRET = os.getenv("ALI_APP_SECRET", "")
@@ -22,9 +23,15 @@ BUSCAS_AUTOMATICAS = [
     {"category": "GAME", "query": "Jogo Nintendo Switch Mario", "limite": 5},
     {"category": "GAME", "query": "Jogo Nintendo Switch Zelda", "limite": 4},
     {"category": "GAME", "query": "Jogo Nintendo Switch Pokemon", "limite": 4},
-    {"category": "ACCESSORY", "query": "Pro Controller Nintendo Switch", "limite": 4},
-    {"category": "ACCESSORY", "query": "Joy Con Nintendo Switch", "limite": 4},
+    {"category": "ACCESSORY", "query": "Controle Pro Controller Nintendo Switch", "limite": 4},
+    {"category": "ACCESSORY", "query": "Joy Con Nintendo Switch Original", "limite": 4},
 ]
+
+HEADERS_NAVEGADOR = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
+    "Accept": "application/json, text/html, application/xhtml+xml, application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7",
+}
 
 def carregar_json(caminho, padrao):
     if os.path.exists(caminho):
@@ -40,43 +47,78 @@ def gerar_link_ml(url_original):
     return f"{url_original}{separador}{ML_AFFILIATE_PARAM}" if ML_AFFILIATE_PARAM else url_original
 
 def descobrir_produtos_ml(query, categoria, limite):
-    url = "https://api.mercadolibre.com/sites/MLB/search"
-    params = {"q": query, "condition": "new", "sort": "relevance", "limit": limite * 2}
-    headers = {"User-Agent": "NintendoManiaApp/1.0"}
     encontrados = []
+    # 1. Tentativa via API oficial de busca
     try:
-        resp = requests.get(url, params=params, headers=headers, timeout=15)
-        resp.raise_for_status()
-        for item in resp.json().get("results", []):
-            if len(encontrados) >= limite:
-                break
-            preco = float(item.get("price", 0))
-            if (categoria == "CONSOLE" and preco < 1100) or (categoria == "GAME" and preco < 90):
-                continue
-            imagem = item.get("thumbnail", "").replace("http://", "https://")
-            imagem_hd = re.sub(r"-[A-Z]\.jpg$", "-O.jpg", imagem)
-            link_limpo = item.get("permalink", "").split("#")[0]
-            cupom = ""
-            preco_original = item.get("original_price")
-            if item.get("deal_ids"):
-                cupom = "OFERTA DO DIA ML"
-            elif preco_original and float(preco_original) > preco:
-                pct = round((1 - (preco / float(preco_original))) * 100)
-                if pct >= 5:
-                    cupom = f"{pct}% OFF DIRETO"
-            encontrados.append({
-                "id": f"ml-{item.get('id')}",
-                "title": item.get("title", ""),
-                "description": f"Oferta selecionada automaticamente na categoria {categoria}. Produto novo com envio rápido.",
-                "category": categoria,
-                "store": "MERCADO_LIVRE",
-                "imageUrl": imagem_hd,
-                "affiliateUrl": gerar_link_ml(link_limpo),
-                "currentPrice": round(preco, 2),
-                "couponCode": cupom
-            })
+        url = "https://api.mercadolibre.com/sites/MLB/search"
+        params = {"q": query, "condition": "new", "sort": "relevance", "limit": limite * 2}
+        resp = requests.get(url, params=params, headers=HEADERS_NAVEGADOR, timeout=15)
+        if resp.status_code == 200:
+            for item in resp.json().get("results", []):
+                if len(encontrados) >= limite:
+                    break
+                preco = float(item.get("price", 0))
+                if (categoria == "CONSOLE" and preco < 1100) or (categoria == "GAME" and preco < 90):
+                    continue
+                imagem = item.get("thumbnail", "").replace("http://", "https://")
+                imagem_hd = re.sub(r"-[A-Z]\.jpg$", "-O.jpg", imagem)
+                link_limpo = item.get("permalink", "").split("#")[0]
+                encontrados.append({
+                    "id": f"ml-{item.get('id')}",
+                    "title": item.get("title", ""),
+                    "description": f"Oferta selecionada na categoria {categoria}. Produto novo com envio rápido.",
+                    "category": categoria,
+                    "store": "MERCADO_LIVRE",
+                    "imageUrl": imagem_hd,
+                    "affiliateUrl": gerar_link_ml(link_limpo),
+                    "currentPrice": round(preco, 2),
+                    "couponCode": "OFERTA ML" if item.get("deal_ids") else ""
+                })
+            if encontrados:
+                return encontrados
     except Exception as e:
-        print(f"[ML] Erro na busca '{query}': {e}")
+        print(f"[ML API] Bloqueio ou erro '{query}': {e}")
+
+    # 2. Fallback via página pública de listagem do Mercado Livre Brasil (não bloqueia IP)
+    try:
+        slug = quote_plus(query).replace("+", "-")
+        url_web = f"https://lista.mercadolivre.com.br/{slug}_Condicao_Novo"
+        resp = requests.get(url_web, headers=HEADERS_NAVEGADOR, timeout=15)
+        if resp.status_code == 200:
+            # Extrai JSON embutido (__PRELOADED_STATE__) da página de resultados
+            match = re.search(r'"results":(\[\{.*?\}\]),"available_sorts"', resp.text)
+            if not match:
+                match = re.search(r'"items":(\[\{.*?\}\])', resp.text)
+            if match:
+                itens_web = json.loads(match.group(1))
+                for item in itens_web:
+                    if len(encontrados) >= limite:
+                        break
+                    preco_obj = item.get("price", {})
+                    preco = float(preco_obj.get("amount", 0)) if isinstance(preco_obj, dict) else float(preco_obj or 0)
+                    if (categoria == "CONSOLE" and preco < 1100) or (categoria == "GAME" and preco < 90):
+                        continue
+                    item_id = item.get("id", f"web-{abs(hash(item.get('title', '')))}")
+                    titulo = item.get("title", "")
+                    link = item.get("permalink", "").split("#")[0]
+                    pic_id = item.get("thumbnail_id") or item.get("pictures", {}).get("id", "")
+                    imagem = item.get("thumbnail", "") or (f"https://http2.mlstatic.com/D_NQ_NP_{pic_id}-O.webp" if pic_id else "")
+                    imagem = imagem.replace("http://", "https://")
+                    if titulo and preco > 0 and link:
+                        encontrados.append({
+                            "id": f"ml-{item_id}",
+                            "title": titulo,
+                            "description": f"Oferta selecionada na categoria {categoria}. Produto novo com envio rápido.",
+                            "category": categoria,
+                            "store": "MERCADO_LIVRE",
+                            "imageUrl": imagem,
+                            "affiliateUrl": gerar_link_ml(link),
+                            "currentPrice": round(preco, 2),
+                            "couponCode": ""
+                        })
+    except Exception as e:
+        print(f"[ML Web] Erro '{query}': {e}")
+
     return encontrados
 
 def assinar_requisicao_aliexpress(params, secret):
@@ -120,33 +162,24 @@ def descobrir_produtos_aliexpress(query, categoria, limite):
             if len(encontrados) >= limite:
                 break
             preco = float(item.get("target_sale_price", 0))
-            preco_original = float(item.get("target_original_price", preco))
             link_afiliado = item.get("promotion_link", "")
             if not link_afiliado or preco <= 0:
                 continue
             if (categoria == "CONSOLE" and preco < 950) or (categoria == "GAME" and preco < 80):
                 continue
-            cupom = ""
-            promo_info = item.get("promo_code_info", {})
-            if promo_info and promo_info.get("promo_code"):
-                cupom = promo_info.get("promo_code")
-            elif preco_original > preco:
-                pct = round((1 - (preco / preco_original)) * 100)
-                if pct >= 10:
-                    cupom = f"{pct}% OFF ALIEXPRESS"
             encontrados.append({
                 "id": f"ali-{item.get('product_id')}",
                 "title": item.get("product_title", ""),
-                "description": f"Oferta AliExpress na categoria {categoria}. Avaliações verificadas e envio internacional/local.",
+                "description": f"Oferta AliExpress na categoria {categoria}.",
                 "category": categoria,
                 "store": "ALIEXPRESS",
                 "imageUrl": item.get("product_main_image_url", ""),
                 "affiliateUrl": link_afiliado,
                 "currentPrice": round(preco, 2),
-                "couponCode": cupom
+                "couponCode": ""
             })
     except Exception as e:
-        print(f"[AliExpress] Erro na busca '{query_ali}': {e}")
+        print(f"[AliExpress] Erro '{query_ali}': {e}")
     return encontrados
 
 def atualizar_historico(historico_antigo, preco_atual, data_hoje):
@@ -170,6 +203,7 @@ def main():
             if item["id"] not in ids_vistos:
                 ids_vistos.add(item["id"])
                 produtos_descobertos.append(item)
+        time.sleep(1.5)
 
     lista_final = []
     for prod in produtos_descobertos:
@@ -184,9 +218,8 @@ def main():
         "totalProducts": len(lista_final),
         "products": lista_final
     }
-    with open(ARQUIVO_SAIDA, "w", encoding="utf-8") as f:
-        json.dump(saida, f, ensure_ascii=False, indent=2)
-    print(f"Sucesso! {len(lista_final)} produtos salvos.")
-
-if __name__ == "__main__":
-    main()
+with open(ARQUIVO_SAIDA, "w", encoding="utf-8") as f:
+json.dump(saida, f, ensure_ascii=False, indent=2)
+print(f"Sucesso! {len(lista_final)} produtos salvos.")
+if name == "main":
+main()

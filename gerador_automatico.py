@@ -46,6 +46,78 @@ def gerar_link_ml(url_original):
     separador = "&" if "?" in url_original else "?"
     return f"{url_original}{separador}{ML_AFFILIATE_PARAM}" if ML_AFFILIATE_PARAM else url_original
 
+def gerar_link_amazon(url_original):
+    separador = "&" if "?" in url_original else "?"
+    tag = os.getenv("AMAZON_TAG", "nintendomania-20")
+    return f"{url_original}{separador}tag={tag}" if tag else url_original
+
+def buscar_via_duckduckgo_ml(query, categoria, limite):
+    encontrados = []
+    try:
+        q = quote_plus(f"site:mercadolivre.com.br {query}")
+        resp = requests.get(f"https://html.duckduckgo.com/html/?q={q}", headers=HEADERS_NAVEGADOR, timeout=12)
+        if resp.status_code != 200:
+            return []
+        soup = BeautifulSoup(resp.text, "html.parser")
+        links = []
+        for a in soup.select("a.result__a"):
+            href = a.get("href", "")
+            m = re.search(r"uddg=([^&]+)", href)
+            if m:
+                from urllib.parse import unquote
+                real_url = unquote(m.group(1)).split("#")[0].split("?")[0]
+            else:
+                real_url = href.split("#")[0].split("?")[0]
+            if ("produto.mercadolivre.com.br/MLB" in real_url or "mercadolivre.com.br/" in real_url) and "/p/MLB" not in real_url:
+                if real_url not in links:
+                    links.append(real_url)
+
+        for link in links[:limite * 2]:
+            if len(encontrados) >= limite:
+                break
+            try:
+                p_resp = requests.get(link, headers=HEADERS_NAVEGADOR, timeout=10)
+                if p_resp.status_code != 200:
+                    continue
+                psoup = BeautifulSoup(p_resp.text, "html.parser")
+                og_title = psoup.find("meta", property="og:title")
+                og_image = psoup.find("meta", property="og:image")
+                price_meta = psoup.find("meta", itemprop="price") or psoup.find("meta", property="product:price:amount")
+
+                titulo = og_title["content"].split("|")[0].strip() if og_title and og_title.get("content") else ""
+                imagem = og_image["content"].strip() if og_image and og_image.get("content") else ""
+                preco = float(price_meta["content"]) if price_meta and price_meta.get("content") else 0.0
+
+                if not preco:
+                    frac = psoup.select_one("span.andes-money-amount__fraction")
+                    if frac:
+                        txt = re.sub(r"[^\d]", "", frac.get_text())
+                        preco = float(txt) if txt else 0.0
+
+                if (categoria == "CONSOLE" and preco < 1100) or (categoria == "GAME" and preco < 90):
+                    continue
+
+                mlb_match = re.search(r"(MLB-?\d+)", link)
+                item_id = mlb_match.group(1).replace("-", "") if mlb_match else f"ddg-{abs(hash(link))}"
+
+                if titulo and preco > 0 and imagem:
+                    encontrados.append({
+                        "id": f"ml-{item_id}",
+                        "title": titulo,
+                        "description": f"Oferta selecionada na categoria {categoria}. Produto novo com envio rapido.",
+                        "category": categoria,
+                        "store": "MERCADO_LIVRE",
+                        "imageUrl": imagem.replace("http://", "https://"),
+                        "affiliateUrl": gerar_link_ml(link),
+                        "currentPrice": round(preco, 2),
+                        "couponCode": ""
+                    })
+            except Exception:
+                continue
+    except Exception as e:
+        print(f"[DDG ML] '{query}': {e}", flush=True)
+    return encontrados
+
 def descobrir_produtos_ml(query, categoria, limite):
     encontrados = []
     # 1. API oficial
@@ -53,6 +125,7 @@ def descobrir_produtos_ml(query, categoria, limite):
         url = "https://api.mercadolibre.com/sites/MLB/search"
         params = {"q": query, "condition": "new", "sort": "relevance", "limit": limite * 2}
         resp = requests.get(url, params=params, headers=HEADERS_NAVEGADOR, timeout=8)
+        print(f"[ML API] '{query}' status={resp.status_code}", flush=True)
         if resp.status_code == 200:
             for item in resp.json().get("results", []):
                 if len(encontrados) >= limite:
@@ -77,61 +150,10 @@ def descobrir_produtos_ml(query, categoria, limite):
             if encontrados:
                 return encontrados
     except Exception as e:
-        print(f"[ML API] '{query}': {e}")
+        print(f"[ML API] Erro '{query}': {e}", flush=True)
 
-    # 2. Parsing rapido com BeautifulSoup (sem regex pesada)
-    try:
-        slug = quote_plus(query).replace("+", "-")
-        url_web = f"https://lista.mercadolivre.com.br/{slug}_Condicao_Novo"
-        resp = requests.get(url_web, headers=HEADERS_NAVEGADOR, timeout=10)
-        if resp.status_code == 200:
-            soup = BeautifulSoup(resp.text, "html.parser")
-            cards = soup.select("li.ui-search-layout__item, div.poly-card")
-            for card in cards:
-                if len(encontrados) >= limite:
-                    break
-                link_el = card.select_one("a[href*='mercadolivre.com.br']")
-                title_el = card.select_one("a.poly-component__title, h2.ui-search-item__title, h2")
-                price_el = card.select_one("span.andes-money-amount__fraction")
-                img_el = card.select_one("img")
-
-                if not (link_el and title_el and price_el):
-                    continue
-
-                link = link_el.get("href", "").split("#")[0].split("?")[0]
-                titulo = title_el.get_text(strip=True)
-                preco_txt = re.sub(r"[^\d]", "", price_el.get_text())
-                preco = float(preco_txt) if preco_txt else 0.0
-
-                if (categoria == "CONSOLE" and preco < 1100) or (categoria == "GAME" and preco < 90):
-                    continue
-
-                mlb_match = re.search(r"(MLB-?\d+)", link)
-                item_id = mlb_match.group(1).replace("-", "") if mlb_match else f"web-{abs(hash(link))}"
-
-                imagem = ""
-                if img_el:
-                    imagem = img_el.get("data-src") or img_el.get("src") or ""
-                    if imagem.startswith("data:"):
-                        imagem = img_el.get("data-src") or ""
-                    imagem = imagem.replace("http://", "https://")
-
-                if titulo and preco > 0 and link:
-                    encontrados.append({
-                        "id": f"ml-{item_id}",
-                        "title": titulo,
-                        "description": f"Oferta selecionada na categoria {categoria}. Produto novo com envio rapido.",
-                        "category": categoria,
-                        "store": "MERCADO_LIVRE",
-                        "imageUrl": imagem,
-                        "affiliateUrl": gerar_link_ml(link),
-                        "currentPrice": round(preco, 2),
-                        "couponCode": ""
-                    })
-    except Exception as e:
-        print(f"[ML Web] '{query}': {e}")
-
-    return encontrados
+    # 2. Fallback via DuckDuckGo + Meta Tags do produto (contorna bloqueio de datacenter na busca ML)
+    return buscar_via_duckduckgo_ml(query, categoria, limite)
 
 def assinar_requisicao_aliexpress(params, secret):
     ordenados = sorted(params.items())
@@ -191,7 +213,7 @@ def descobrir_produtos_aliexpress(query, categoria, limite):
                 "couponCode": ""
             })
     except Exception as e:
-        print(f"[AliExpress] '{query_ali}': {e}")
+        print(f"[AliExpress] '{query_ali}': {e}", flush=True)
     return encontrados
 
 def atualizar_historico(historico_antigo, preco_atual, data_hoje):

@@ -1,0 +1,40 @@
+name: Atualizar Ofertas Nintendo Mania
+
+on:
+  schedule:
+    - cron: '0 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-prices:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias
+        run: pip install requests
+
+      - name: Executar buscador de ofertas
+        env:
+          ML_AFFILIATE_PARAM: ${{ secrets.ML_AFFILIATE_PARAM }}
+          ALI_APP_KEY: ${{ secrets.ALI_APP_KEY }}
+          ALI_APP_SECRET: ${{ secrets.ALI_APP_SECRET }}
+          ALI_TRACKING_ID: ${{ secrets.ALI_TRACKING_ID }}
+        run: python gerador_automatico.py
+
+      - name: Salvar ofertas.json atualizado
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add ofertas.json
+          git commit -m "Atualizacao automatica de precos" || exit 0
+          git push

@@ -19,13 +19,19 @@ ARQUIVO_SAIDA = "ofertas.json"
 DIAS_HISTORICO = 90
 
 BUSCAS_AUTOMATICAS = [
-    {"category": "CONSOLE", "query": "Console Nintendo Switch OLED", "limite": 3},
-    {"category": "CONSOLE", "query": "Console Nintendo Switch Lite", "limite": 2},
-    {"category": "GAME", "query": "Jogo Nintendo Switch Mario", "limite": 4},
-    {"category": "GAME", "query": "Jogo Nintendo Switch Zelda", "limite": 3},
-    {"category": "GAME", "query": "Jogo Nintendo Switch Pokemon", "limite": 3},
-    {"category": "ACCESSORY", "query": "Controle Pro Controller Nintendo Switch", "limite": 3},
-    {"category": "ACCESSORY", "query": "Joy Con Nintendo Switch", "limite": 3},
+    {"category": "CONSOLE", "query": "Console Nintendo Switch OLED", "limite": 5},
+    {"category": "CONSOLE", "query": "Console Nintendo Switch Lite", "limite": 4},
+    {"category": "CONSOLE", "query": "Console Nintendo Switch V2", "limite": 4},
+    {"category": "GAME", "query": "Jogo Nintendo Switch Mario", "limite": 8},
+    {"category": "GAME", "query": "Jogo Nintendo Switch Zelda", "limite": 6},
+    {"category": "GAME", "query": "Jogo Nintendo Switch Pokemon", "limite": 6},
+    {"category": "GAME", "query": "Jogo Nintendo Switch Donkey Kong", "limite": 4},
+    {"category": "GAME", "query": "Jogo Nintendo Switch Metroid", "limite": 4},
+    {"category": "GAME", "query": "Jogo Nintendo Switch Kirby", "limite": 4},
+    {"category": "ACCESSORY", "query": "Controle Pro Controller Nintendo Switch", "limite": 5},
+    {"category": "ACCESSORY", "query": "Joy Con Nintendo Switch", "limite": 5},
+    {"category": "ACCESSORY", "query": "Case Capa Nintendo Switch", "limite": 5},
+    {"category": "ACCESSORY", "query": "Cartao MicroSD Nintendo Switch", "limite": 4},
 ]
 
 HEADERS_NAVEGADOR = {
@@ -201,6 +207,7 @@ def main():
             if item["id"] not in ids_vistos:
                 ids_vistos.add(item["id"])
                 produtos_descobertos.append(item)
+        time.sleep(0.5)
 
     lista_final = []
     for prod in produtos_descobertos:

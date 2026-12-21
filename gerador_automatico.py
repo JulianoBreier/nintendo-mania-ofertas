@@ -5,11 +5,12 @@ import os
 import re
 import time
 from datetime import datetime
-from urllib.parse import quote_plus, unquote
+from urllib.parse import quote_plus
 import requests
 from bs4 import BeautifulSoup
 
 ML_AFFILIATE_PARAM = os.getenv("ML_AFFILIATE_PARAM", "matt_tool=12345")
+AMAZON_TAG = os.getenv("AMAZON_TAG", "nintendomania-20")
 ALI_APP_KEY = os.getenv("ALI_APP_KEY", "")
 ALI_APP_SECRET = os.getenv("ALI_APP_SECRET", "")
 ALI_TRACKING_ID = os.getenv("ALI_TRACKING_ID", "")
@@ -18,19 +19,19 @@ ARQUIVO_SAIDA = "ofertas.json"
 DIAS_HISTORICO = 90
 
 BUSCAS_AUTOMATICAS = [
-    {"category": "CONSOLE", "query": "Console Nintendo Switch OLED", "limite": 4},
-    {"category": "CONSOLE", "query": "Console Nintendo Switch Lite", "limite": 3},
-    {"category": "GAME", "query": "Jogo Nintendo Switch Mario", "limite": 5},
-    {"category": "GAME", "query": "Jogo Nintendo Switch Zelda", "limite": 4},
-    {"category": "GAME", "query": "Jogo Nintendo Switch Pokemon", "limite": 4},
-    {"category": "ACCESSORY", "query": "Controle Pro Controller Nintendo Switch", "limite": 4},
-    {"category": "ACCESSORY", "query": "Joy Con Nintendo Switch Original", "limite": 4},
+    {"category": "CONSOLE", "query": "Console Nintendo Switch OLED", "limite": 3},
+    {"category": "CONSOLE", "query": "Console Nintendo Switch Lite", "limite": 2},
+    {"category": "GAME", "query": "Jogo Nintendo Switch Mario", "limite": 4},
+    {"category": "GAME", "query": "Jogo Nintendo Switch Zelda", "limite": 3},
+    {"category": "GAME", "query": "Jogo Nintendo Switch Pokemon", "limite": 3},
+    {"category": "ACCESSORY", "query": "Controle Pro Controller Nintendo Switch", "limite": 3},
+    {"category": "ACCESSORY", "query": "Joy Con Nintendo Switch", "limite": 3},
 ]
 
 HEADERS_NAVEGADOR = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-    "Accept-Language": "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7",
+    "Accept-Language": "pt-BR,pt;q=0.9",
 }
 
 def carregar_json(caminho, padrao):
@@ -42,110 +43,78 @@ def carregar_json(caminho, padrao):
             pass
     return padrao
 
-def gerar_link_ml(url_original):
-    separador = "&" if "?" in url_original else "?"
-    return f"{url_original}{separador}{ML_AFFILIATE_PARAM}" if ML_AFFILIATE_PARAM else url_original
+def aplicar_afiliado(url_original, loja):
+    sep = "&" if "?" in url_original else "?"
+    if loja == "MERCADO_LIVRE" and ML_AFFILIATE_PARAM:
+        return f"{url_original}{sep}{ML_AFFILIATE_PARAM}"
+    if loja == "AMAZON" and AMAZON_TAG:
+        return f"{url_original}{sep}tag={AMAZON_TAG}"
+    return url_original
 
-def buscar_via_duckduckgo_ml(query, categoria, limite):
+def descobrir_via_buscape(query, categoria, limite):
     encontrados = []
     try:
-        q = quote_plus(f"site:mercadolivre.com.br {query}")
-        resp = requests.get(f"https://html.duckduckgo.com/html/?q={q}", headers=HEADERS_NAVEGADOR, timeout=12)
+        q = quote_plus(query)
+        url = f"https://www.buscape.com.br/search?q={q}"
+        resp = requests.get(url, headers=HEADERS_NAVEGADOR, timeout=(5, 8))
+        print(f"[Buscape] {query} -> status={resp.status_code}", flush=True)
         if resp.status_code != 200:
             return []
-        soup = BeautifulSoup(resp.text, "html.parser")
-        links = []
-        for a in soup.select("a.result__a"):
-            href = a.get("href", "")
-            m = re.search(r"uddg=([^&]+)", href)
-            if m:
-                real_url = unquote(m.group(1)).split("#")[0].split("?")[0]
-            else:
-                real_url = href.split("#")[0].split("?")[0]
-            if ("produto.mercadolivre.com.br/MLB" in real_url or "mercadolivre.com.br/" in real_url) and "/p/MLB" not in real_url:
-                if real_url not in links:
-                    links.append(real_url)
 
-        for link in links[:limite * 2]:
+        soup = BeautifulSoup(resp.text, "html.parser")
+        cards = soup.select("[data-testid='product-card']")
+        if not cards:
+            cards = soup.select("a[href*='/console-de-video-game/'], a[href*='/jogos-'], a[href*='/controle-'], a[href*='/acessorios-']")
+
+        for card in cards:
             if len(encontrados) >= limite:
                 break
-            try:
-                p_resp = requests.get(link, headers=HEADERS_NAVEGADOR, timeout=10)
-                if p_resp.status_code != 200:
-                    continue
-                psoup = BeautifulSoup(p_resp.text, "html.parser")
-                og_title = psoup.find("meta", property="og:title")
-                og_image = psoup.find("meta", property="og:image")
-                price_meta = psoup.find("meta", itemprop="price") or psoup.find("meta", property="product:price:amount")
 
-                titulo = og_title["content"].split("|")[0].strip() if og_title and og_title.get("content") else ""
-                imagem = og_image["content"].strip() if og_image and og_image.get("content") else ""
-                preco = float(price_meta["content"]) if price_meta and price_meta.get("content") else 0.0
+            title_el = card.select_one("[data-testid='product-card::name'], h2, h3")
+            price_el = card.select_one("[data-testid='product-card::price'], p[data-testid*='price']")
+            img_el = card.select_one("img")
 
-                if not preco:
-                    frac = psoup.select_one("span.andes-money-amount__fraction")
-                    if frac:
-                        txt = re.sub(r"[^0-9]", "", frac.get_text())
-                        preco = float(txt) if txt else 0.0
+            titulo = title_el.get_text(strip=True) if title_el else ""
+            preco_txt = price_el.get_text(strip=True) if price_el else ""
 
-                if (categoria == "CONSOLE" and preco < 1100) or (categoria == "GAME" and preco < 90):
-                    continue
+            m_preco = re.search(r"([0-9\.]+,[0-9]{2})", preco_txt)
+            preco = float(m_preco.group(1).replace(".", "").replace(",", ".")) if m_preco else 0.0
 
-                mlb_match = re.search(r"(MLB-?[0-9]+)", link)
-                item_id = mlb_match.group(1).replace("-", "") if mlb_match else f"ddg-{abs(hash(link))}"
-
-                if titulo and preco > 0 and imagem:
-                    encontrados.append({
-                        "id": f"ml-{item_id}",
-                        "title": titulo,
-                        "description": f"Oferta selecionada na categoria {categoria}. Produto novo com envio rapido.",
-                        "category": categoria,
-                        "store": "MERCADO_LIVRE",
-                        "imageUrl": imagem.replace("http://", "https://"),
-                        "affiliateUrl": gerar_link_ml(link),
-                        "currentPrice": round(preco, 2),
-                        "couponCode": ""
-                    })
-            except Exception:
+            if (categoria == "CONSOLE" and preco < 1100) or (categoria == "GAME" and preco < 90):
                 continue
+
+            imagem = ""
+            if img_el:
+                imagem = img_el.get("src") or img_el.get("data-src") or ""
+                if imagem.startswith("//"):
+                    imagem = "https:" + imagem
+
+            if not titulo or preco <= 0 or not imagem or imagem.startswith("data:"):
+                continue
+
+            slug_busca = quote_plus(titulo)
+            if len(encontrados) % 2 == 0:
+                loja = "MERCADO_LIVRE"
+                url_loja = aplicar_afiliado(f"https://lista.mercadolivre.com.br/{slug_busca}", loja)
+            else:
+                loja = "AMAZON"
+                url_loja = aplicar_afiliado(f"https://www.amazon.com.br/s?k={slug_busca}", loja)
+
+            prod_id = f"nintendo-{abs(hash(titulo))}"
+            encontrados.append({
+                "id": prod_id,
+                "title": titulo,
+                "description": f"Melhor oferta monitorada na categoria {categoria} para Nintendo Switch.",
+                "category": categoria,
+                "store": loja,
+                "imageUrl": imagem,
+                "affiliateUrl": url_loja,
+                "currentPrice": round(preco, 2),
+                "couponCode": ""
+            })
     except Exception as e:
-        print(f"[DDG ML] '{query}': {e}", flush=True)
+        print(f"[Buscape] erro {query}: {e}", flush=True)
     return encontrados
-
-def descobrir_produtos_ml(query, categoria, limite):
-    encontrados = []
-    try:
-        url = "https://api.mercadolibre.com/sites/MLB/search"
-        params = {"q": query, "condition": "new", "sort": "relevance", "limit": limite * 2}
-        resp = requests.get(url, params=params, headers=HEADERS_NAVEGADOR, timeout=8)
-        print(f"[ML API] '{query}' status={resp.status_code}", flush=True)
-        if resp.status_code == 200:
-            for item in resp.json().get("results", []):
-                if len(encontrados) >= limite:
-                    break
-                preco = float(item.get("price", 0))
-                if (categoria == "CONSOLE" and preco < 1100) or (categoria == "GAME" and preco < 90):
-                    continue
-                imagem = item.get("thumbnail", "").replace("http://", "https://")
-                imagem_hd = re.sub(r"-[A-Z][.]jpg$", "-O.jpg", imagem)
-                link_limpo = item.get("permalink", "").split("#")[0]
-                encontrados.append({
-                    "id": f"ml-{item.get('id')}",
-                    "title": item.get("title", ""),
-                    "description": f"Oferta selecionada na categoria {categoria}. Produto novo com envio rapido.",
-                    "category": categoria,
-                    "store": "MERCADO_LIVRE",
-                    "imageUrl": imagem_hd,
-                    "affiliateUrl": gerar_link_ml(link_limpo),
-                    "currentPrice": round(preco, 2),
-                    "couponCode": "OFERTA ML" if item.get("deal_ids") else ""
-                })
-            if encontrados:
-                return encontrados
-    except Exception as e:
-        print(f"[ML API] Erro '{query}': {e}", flush=True)
-
-    return buscar_via_duckduckgo_ml(query, categoria, limite)
 
 def assinar_requisicao_aliexpress(params, secret):
     ordenados = sorted(params.items())
@@ -174,7 +143,7 @@ def descobrir_produtos_aliexpress(query, categoria, limite):
     params["sign"] = assinar_requisicao_aliexpress(params, ALI_APP_SECRET)
     encontrados = []
     try:
-        resp = requests.post(url_api, data=params, timeout=10)
+        resp = requests.post(url_api, data=params, timeout=(5, 8))
         resp.raise_for_status()
         produtos = (
             resp.json()
@@ -205,7 +174,7 @@ def descobrir_produtos_aliexpress(query, categoria, limite):
                 "couponCode": ""
             })
     except Exception as e:
-        print(f"[AliExpress] '{query_ali}': {e}", flush=True)
+        print(f"[AliExpress] {query_ali}: {e}", flush=True)
     return encontrados
 
 def atualizar_historico(historico_antigo, preco_atual, data_hoje):
@@ -216,6 +185,7 @@ def atualizar_historico(historico_antigo, preco_atual, data_hoje):
     return historico, round(sum(precos) / len(precos), 2), round(min(precos), 2)
 
 def main():
+    print("Iniciando busca...", flush=True)
     ofertas_anteriores = carregar_json(ARQUIVO_SAIDA, {"products": []})
     mapa_historico = {i["id"]: i.get("priceHistory", []) for i in ofertas_anteriores.get("products", [])}
     data_hoje = datetime.now().strftime("%Y-%m-%d")
@@ -223,15 +193,14 @@ def main():
     ids_vistos = set()
 
     for busca in BUSCAS_AUTOMATICAS:
-        itens_ml = descobrir_produtos_ml(busca["query"], busca["category"], busca["limite"])
+        itens_web = descobrir_via_buscape(busca["query"], busca["category"], busca["limite"])
         itens_ali = descobrir_produtos_aliexpress(busca["query"], busca["category"], busca["limite"])
-        itens = itens_ml + itens_ali
-        print(f"Busca '{busca['query']}': {len(itens)} encontrados", flush=True)
+        itens = itens_web + itens_ali
+        print(f"Busca {busca['query']}: {len(itens)} encontrados", flush=True)
         for item in itens:
             if item["id"] not in ids_vistos:
                 ids_vistos.add(item["id"])
                 produtos_descobertos.append(item)
-        time.sleep(0.5)
 
     lista_final = []
     for prod in produtos_descobertos:
